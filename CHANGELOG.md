@@ -6,6 +6,14 @@ All notable changes to Kodex are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-11-30
+
+### Security
+
+- soupsieve, which beautifulsoup4 brings in, is pinned to 4.1.3. The 3.0.4
+  the image had has a polynomial-time denial of service in the descendant
+  combinator (GHSA-mmhr-3c5m-f64f).
+
 ## [2.3.0] - 2026-10-30
 
 ### Added
@@ -371,7 +379,8 @@ collections, OPDS and Kobo), phase 5 (the Android app), phase 6
   linked to for a series the matching engine has matched; it only fills in
   missing details.
 
-[Unreleased]: https://github.com/Demacish/kodex/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/Demacish/kodex/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/Demacish/kodex/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/Demacish/kodex/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Demacish/kodex/compare/v2.1.2...v2.2.0
 [2.1.2]: https://github.com/Demacish/kodex/compare/v2.1.1...v2.1.2

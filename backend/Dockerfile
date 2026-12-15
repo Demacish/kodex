@@ -7,6 +7,7 @@ FROM python:3.14-slim AS base
 # pg_dump older than the server refuses to dump it.
 ARG POSTGRES_MAJOR=18
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends unar libarchive-tools ca-certificates curl gnupg \
     && . /etc/os-release \
     && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
@@ -44,16 +45,17 @@ COPY --from=webapp . .
 RUN npm run build
 
 # KEPUB for Kobo sync (kodex.formats.kepub): kepubify, MIT, a static
-# binary, checked against the release's sha256.
+# binary, checked against the release's sha256. v5 keeps v4's command line;
+# books converted earlier stay cached as they are.
 FROM base AS kepubify
 ARG TARGETARCH=amd64
 RUN case "$TARGETARCH" in \
-      amd64) asset=kepubify-linux-64bit; sum=37d7628d26c5c906f607f24b36f781f306075e7073a6fe7820a751bb60431fc5 ;; \
-      arm64) asset=kepubify-linux-arm64; sum=5a15b8f6f6a96216c69330601bca29638cfee50f7bf48712795cff88ae2d03a3 ;; \
+      amd64) asset=kepubify-linux-64bit; sum=d66472624f07902b06cbf5ea6d92f23901171010586574ff11a58ba0436a0337 ;; \
+      arm64) asset=kepubify-linux-arm64; sum=00d160e8601864c61bf8a951529790ad67adcc60fecf3cb3953fd004f33eafd2 ;; \
       *) echo "no kepubify for $TARGETARCH" >&2; exit 1 ;; \
     esac \
     && python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], '/kepubify')" \
-       "https://github.com/pgaskin/kepubify/releases/download/v4.0.4/$asset" \
+       "https://github.com/pgaskin/kepubify/releases/download/v5.1.0/$asset" \
     && echo "$sum  /kepubify" | sha256sum -c - \
     && chmod 755 /kepubify
 
@@ -63,9 +65,12 @@ FROM base AS runtime
 # download staging, backups) and /tmp are the only places it writes besides
 # the libraries, so the root filesystem can be read-only. Started as
 # another user (compose's `user:`, rootless Podman) it stays that user.
+# pip is only needed to build the image; its bundled libraries (urllib3,
+# msgpack) would otherwise show up in scans of the running image.
 RUN useradd --system --uid 1000 --user-group --home-dir /app --no-create-home kodex \
     && mkdir -p /data/covers /data/downloads /data/backups \
-    && chown -R kodex:kodex /data
+    && chown -R kodex:kodex /data \
+    && python -m pip uninstall -y pip
 COPY alembic.ini ./
 COPY kodex ./kodex
 COPY app ./app

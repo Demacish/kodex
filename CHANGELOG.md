@@ -6,6 +6,16 @@ All notable changes to Kodex are listed here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- kepubify 5.1.0 instead of 4.0.4, which was built with Go 1.17 (several
+  vulnerabilities in the Go standard library and golang.org/x/text). The
+  command line is the same; books already converted stay cached as they are.
+- The image installs Debian's pending security updates (glibc, OpenSSL, zstd)
+  instead of waiting for a new python:3.14-slim.
+- pip is removed from the running image: it is only needed for the build, and
+  its bundled urllib3 and msgpack had known vulnerabilities.
+
 ## [2.3.1] - 2026-11-30
 
 ### Security

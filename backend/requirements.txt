@@ -21,5 +21,7 @@ pyvips[binary]==3.2.0
 opencv-python-headless==4.14.0.94
 numpy==2.5.4
 beautifulsoup4==4.15.0
+# Pinned past 3.x for GHSA-mmhr-3c5m-f64f (polynomial-time DoS in the descendant combinator).
+soupsieve==4.1.3
 rapidfuzz==3.14.6
 webauthn==3.0.1
